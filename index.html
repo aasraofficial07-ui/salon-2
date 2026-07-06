@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Velour — Studio of Transformation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --obsidian:#0a0a0f;
+    --obsidian-2:#131019;
+    --gold:#d4af6a;
+    --gold-bright:#f0d49a;
+    --violet:#6b21a8;
+    --magenta:#e879f9;
+    --ivory:#f5f0e8;
+    --glass: rgba(255,255,255,0.05);
+    --glass-border: rgba(255,255,255,0.12);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--obsidian);
+    color:var(--ivory);
+    font-family:'Manrope',sans-serif;
+    overflow-x:hidden;
+    cursor:none;
+  }
+  ::selection{background:var(--gold);color:var(--obsidian);}
+  h1,h2,h3,.display{
+    font-family:'Cormorant Garamond',serif;
+    font-weight:500;
+    letter-spacing:0.01em;
+  }
+  .eyebrow{
+    font-family:'Manrope',sans-serif;
+    font-size:0.72rem;
+    letter-spacing:0.32em;
+    text-transform:uppercase;
+    color:var(--gold);
+    font-weight:600;
+  }
+
+  /* Cursor */
+  #cursor{
+    position:fixed;
+    width:22px;height:22px;
+    border:1px solid var(--gold);
+    border-radius:50%;
+    pointer-events:none;
+    z-index:9999;
+    transform:translate(-50%,-50%);
+    transition:width .25s,height .25s,border-color .25s,background .25s;
+    mix-blend-mode:difference;
+  }
+  #cursor.hover{
+    width:56px;height:56px;
+    background:rgba(212,175,106,0.15);
+  }
+  @media(max-width:900px){#cursor{display:none} body{cursor:auto}}
+
+  /* NAV */
+  nav{
+    position:fixed;top:0;left:0;width:100%;
+    z-index:100;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:22px 5%;
+    background:rgba(10,10,15,0.35);
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+    border-bottom:1px solid rgba(255,255,255,0.06);
+    transition:padding .4s ease;
+  }
+  nav.scrolled{padding:14px 5%;background:rgba(10,10,15,0.75);}
+  .logo{
+    font-family:'Cormorant Garamond',serif;
+    font-size:1.6rem;
+    letter-spacing:0.08em;
+  }
+  .logo span{color:var(--gold);}
+  .nav-links{
+    display:flex;gap:34px;list-style:none;
+  }
+  .nav-links a{
+    color:var(--ivory);
+    text-decoration:none;
+    font-size:0.82rem;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    position:relative;
+    opacity:0.85;
+    transition:opacity .3s;
+  }
+  .nav-links a::after{
+    content:'';
+    position:absolute;left:0;bottom:-6px;
+    width:0;height:1px;background:var(--gold);
+    transition:width .3s ease;
+  }
+  .nav-links a:hover{opacity:1;}
+  .nav-links a:hover::after{width:100%;}
+  .nav-cta{
+    padding:11px 26px;
+    border:1px solid var(--gold);
+    border-radius:999px;
+    color:var(--gold-bright);
+    font-size:0.78rem;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    text-decoration:none;
+    transition:all .35s ease;
+    white-space:nowrap;
+  }
+  .nav-cta:hover{background:var(--gold);color:var(--obsidian);}
+  .burger{display:none;color:var(--ivory);font-size:1.5rem;background:none;border:none;cursor:pointer;}
+  @media(max-width:980px){
+    .nav-links,.nav-cta{display:none;}
+    .burger{display:block;}
+  }
+
+  /* HERO */
+  .hero{
+    position:relative;
+    height:100vh;
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;
+  }
+  #hero-canvas{position:absolute;inset:0;z-index:1;}
+  .hero-glow{
+    position:absolute;inset:0;z-index:2;
+    background:radial-gradient(ellipse 60% 50% at 50% 40%, rgba(107,33,168,0.25), transparent 60%),
+               radial-gradient(ellipse 40% 40% at 80% 80%, rgba(232,121,249,0.12), transparent 60%);
+    pointer-events:none;
+  }
+  .hero-content{
+    position:relative;z-index:3;
+    text-align:center;
+    max-width:900px;
+    padding:0 24px;
+  }
+  .hero-content .eyebrow{display:block;margin-bottom:22px;}
+  .hero-content h1{
+    font-size:clamp(2.6rem,7vw,5.6rem);
+    line-height:1.05;
+    color:var(--ivory);
+  }
+  .hero-content h1 em{
+    font-style:italic;
+    background:linear-gradient(120deg,var(--gold-bright),var(--gold) 40%,var(--magenta));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  .hero-sub{
+    margin:26px auto 40px;
+    max-width:520px;
+    font-size:1.02rem;
+    font-weight:300;
+    color:rgba(245,240,232,0.72);
+    line-height:1.7;
+  }
+  .btn-row{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;}
+  .btn-primary,.btn-ghost{
+    padding:16px 36px;
+    border-radius:999px;
+    font-size:0.82rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    text-decoration:none;
+    display:inline-block;
+    transition:transform .35s ease, box-shadow .35s ease, background .35s ease;
+  }
+  .btn-primary{
+    background:linear-gradient(120deg,var(--gold-bright),var(--gold));
+    color:var(--obsidian);
+    font-weight:600;
+    box-shadow:0 8px 30px rgba(212,175,106,0.25);
+  }
+  .btn-primary:hover{transform:translateY(-3px);box-shadow:0 14px 40px rgba(212,175,106,0.4);}
+  .btn-ghost{
+    border:1px solid var(--glass-border);
+    color:var(--ivory);
+    background:var(--glass);
+    backdrop-filter:blur(10px);
+  }
+  .btn-ghost:hover{transform:translateY(-3px);background:rgba(255,255,255,0.1);}
+
+  .scroll-cue{
+    position:absolute;bottom:36px;left:50%;transform:translateX(-50%);
+    z-index:3;
+    display:flex;flex-direction:column;align-items:center;gap:10px;
+    color:rgba(245,240,232,0.5);
+    font-size:0.68rem;letter-spacing:0.24em;text-transform:uppercase;
+  }
+  .scroll-line{width:1px;height:40px;background:linear-gradient(var(--gold),transparent);animation:scrollpulse 2s infinite;}
+  @keyframes scrollpulse{0%{opacity:1;}100%{opacity:0;transform:scaleY(0.4);}}
+
+  section{position:relative;padding:140px 5%;}
+  .section-inner{max-width:1240px;margin:0 auto;}
+  .section-head{text-align:center;max-width:640px;margin:0 auto 70px;}
+  .section-head .eyebrow{display:block;margin-bottom:14px;}
+  .section-head h2{font-size:clamp(2.1rem,4vw,3.2rem);}
+
+  /* ABOUT */
+  .about-grid{
+    display:grid;
+    grid-template-columns:1.1fr 0.9fr;
+    gap:70px;
+    align-items:center;
+  }
+  @media(max-width:900px){.about-grid{grid-template-columns:1fr;}}
+  .about-copy p{
+    font-weight:300;color:rgba(245,240,232,0.75);
+    line-height:1.85;font-size:1.02rem;margin-bottom:22px;
+  }
+  .stat-row{display:flex;gap:40px;margin-top:36px;flex-wrap:wrap;}
+  .stat h3{font-size:2.4rem;color:var(--gold-bright);}
+  .stat span{font-size:0.72rem;letter-spacing:0.14em;text-transform:uppercase;color:rgba(245,240,232,0.55);}
+  .about-visual{
+    position:relative;
+    border-radius:24px;
+    overflow:hidden;
+    aspect-ratio:4/5;
+    border:1px solid var(--glass-border);
+  }
+  .about-visual img{width:100%;height:100%;object-fit:cover;filter:saturate(1.05) contrast(1.05);}
+  .about-badge{
+    position:absolute;bottom:24px;left:24px;right:24px;
+    background:rgba(10,10,15,0.55);
+    backdrop-filter:blur(14px);
+    border:1px solid var(--glass-border);
+    border-radius:16px;
+    padding:18px 22px;
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  .about-badge .eyebrow{margin:0;}
+  .about-badge strong{font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:var(--gold-bright);}
+
+  /* SERVICES */
+  .tabs{display:flex;justify-content:center;gap:14px;margin-bottom:56px;}
+  .tab-btn{
+    padding:12px 30px;border-radius:999px;border:1px solid var(--glass-border);
+    background:var(--glass);color:rgba(245,240,232,0.65);
+    font-size:0.78rem;letter-spacing:0.08em;text-transform:uppercase;
+    cursor:pointer;transition:all .3s ease;
+  }
+  .tab-btn.active{background:var(--gold);color:var(--obsidian);border-color:var(--gold);font-weight:600;}
+  .service-grid{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:26px;
+  }
+  @media(max-width:980px){.service-grid{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:640px){.service-grid{grid-template-columns:1fr;}}
+  .service-panel{display:none;}
+  .service-panel.active{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;}
+  @media(max-width:980px){.service-panel.active{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:640px){.service-panel.active{grid-template-columns:1fr;}}
+
+  .card{
+    position:relative;
+    border-radius:20px;
+    background:linear-gradient(160deg,rgba(255,255,255,0.06),rgba(255,255,255,0.02));
+    border:1px solid var(--glass-border);
+    overflow:hidden;
+    transition:transform .5s cubic-bezier(.2,.8,.2,1), box-shadow .5s;
+    transform-style:preserve-3d;
+  }
+  .card:hover{box-shadow:0 24px 60px rgba(212,175,106,0.14);}
+  .card-img{height:200px;overflow:hidden;}
+  .card-img img{width:100%;height:100%;object-fit:cover;transition:transform .7s ease;}
+  .card:hover .card-img img{transform:scale(1.08);}
+  .card-body{padding:22px 24px 26px;}
+  .card-body h3{font-size:1.3rem;margin-bottom:8px;color:var(--ivory);}
+  .card-meta{display:flex;justify-content:space-between;align-items:center;margin:14px 0 18px;font-size:0.8rem;color:rgba(245,240,232,0.55);}
+  .card-meta .price{color:var(--gold-bright);font-weight:600;font-size:1rem;font-family:'Cormorant Garamond',serif;}
+  .card-cta{
+    display:inline-block;width:100%;text-align:center;
+    padding:11px 0;border-radius:999px;
+    border:1px solid var(--glass-border);
+    color:var(--ivory);font-size:0.75rem;letter-spacing:0.08em;text-transform:uppercase;
+    text-decoration:none;transition:all .3s;
+  }
+  .card-cta:hover{background:var(--gold);color:var(--obsidian);border-color:var(--gold);}
+
+  /* GALLERY */
+  .masonry{
+    columns:4 220px;column-gap:16px;
+  }
+  @media(max-width:640px){.masonry{columns:2 160px;}}
+  .masonry img{
+    width:100%;border-radius:14px;margin-bottom:16px;display:block;
+    border:1px solid var(--glass-border);
+    transition:transform .5s ease, filter .5s ease;
+  }
+  .masonry img:hover{transform:scale(1.03);filter:brightness(1.1);}
+
+  /* TESTIMONIALS */
+  .testi-wrap{max-width:760px;margin:0 auto;text-align:center;position:relative;min-height:260px;}
+  .testi-slide{
+    position:absolute;inset:0;opacity:0;transition:opacity .6s ease;
+    display:flex;flex-direction:column;align-items:center;
+  }
+  .testi-slide.active{opacity:1;position:relative;}
+  .testi-slide img{width:74px;height:74px;border-radius:50%;object-fit:cover;margin-bottom:20px;border:2px solid var(--gold);}
+  .testi-stars{color:var(--gold);letter-spacing:3px;margin-bottom:18px;}
+  .testi-slide p{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-style:italic;line-height:1.6;color:var(--ivory);margin-bottom:18px;}
+  .testi-slide h4{font-size:0.85rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--gold-bright);font-weight:600;}
+  .testi-dots{display:flex;justify-content:center;gap:10px;margin-top:36px;}
+  .testi-dots span{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,0.2);cursor:pointer;transition:background .3s;}
+  .testi-dots span.active{background:var(--gold);}
+
+  /* CONTACT / CTA */
+  .cta-band{
+    text-align:center;
+    padding:100px 5%;
+    background:linear-gradient(180deg,transparent,rgba(107,33,168,0.12));
+    border-top:1px solid var(--glass-border);
+    border-bottom:1px solid var(--glass-border);
+  }
+  .cta-band h2{font-size:clamp(2rem,5vw,3.6rem);margin-bottom:30px;}
+
+  footer{padding:70px 5% 30px;}
+  .footer-grid{
+    display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px;
+    max-width:1240px;margin:0 auto 50px;
+  }
+  @media(max-width:800px){.footer-grid{grid-template-columns:1fr 1fr;}}
+  .footer-grid h4{font-size:0.75rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold);margin-bottom:18px;}
+  .footer-grid ul{list-style:none;}
+  .footer-grid li{margin-bottom:10px;}
+  .footer-grid a{color:rgba(245,240,232,0.65);text-decoration:none;font-size:0.9rem;transition:color .3s;}
+  .footer-grid a:hover{color:var(--gold-bright);}
+  .footer-bottom{
+    text-align:center;padding-top:30px;border-top:1px solid rgba(255,255,255,0.06);
+    font-size:0.78rem;color:rgba(245,240,232,0.4);
+  }
+
+  .reveal{opacity:0;transform:translateY(40px);}
+
+  @media(prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    .reveal{opacity:1;transform:none;}
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+
+<nav id="navbar">
+  <div class="logo">VELOUR<span>.</span></div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#reviews">Reviews</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Book a Visit</a>
+  <button class="burger">☰</button>
+</nav>
+
+<section class="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-glow"></div>
+  <div class="hero-content">
+    <span class="eyebrow">Jaipur's Studio of Transformation</span>
+    <h1>Your style,<br><em>rewritten</em> in gold.</h1>
+    <p class="hero-sub">Precision cuts, colour artistry, and rituals of care — crafted in a space built for the version of you that's arriving next.</p>
+    <div class="btn-row">
+      <a href="#contact" class="btn-primary">Reserve Your Chair</a>
+      <a href="#services" class="btn-ghost">Explore Services</a>
+    </div>
+  </div>
+  <div class="scroll-cue"><span>Scroll</span><div class="scroll-line"></div></div>
+</section>
+
+<section id="about">
+  <div class="section-inner about-grid">
+    <div class="about-copy reveal">
+      <span class="eyebrow">Since 2014</span>
+      <h2 style="font-size:clamp(2rem,4vw,2.8rem);margin:16px 0 26px;">A studio built on restraint, not noise.</h2>
+      <p>Velour began as a single chair and a belief that a haircut is an act of listening. Twelve years on, that hasn't changed — we've just gotten better at it.</p>
+      <p>Every stylist here trains for a minimum of two years under our senior artists before touching a paying client. It's slower than most salons would tolerate. It's also why people drive across the city for a ten-minute consultation.</p>
+      <div class="stat-row">
+        <div class="stat"><h3>12k+</h3><span>Transformations</span></div>
+        <div class="stat"><h3>11</h3><span>Master Stylists</span></div>
+        <div class="stat"><h3>4.9</h3><span>Average Rating</span></div>
+      </div>
+    </div>
+    <div class="about-visual reveal">
+      <img src="https://loremflickr.com/700/900/salon,interior/all" alt="Salon interior">
+      <div class="about-badge">
+        <div><span class="eyebrow">Signature</span><br><strong>The Gold Ritual</strong></div>
+        <a href="#services" class="btn-ghost" style="padding:8px 18px;font-size:0.68rem;">View</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="services">
+  <div class="section-inner">
+    <div class="section-head reveal">
+      <span class="eyebrow">Our Craft</span>
+      <h2>Services, priced honestly.</h2>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="men">For Men</button>
+      <button class="tab-btn" data-tab="women">For Women</button>
+    </div>
+
+    <div class="service-panel active" id="men">
+      <div class="card"><div class="card-img"><img src="https://loremflickr.com/500/350/menhaircut/all"></div><div class="card-body"><h3>Signature Haircut</h3><div class="card-meta"><span>45 min</span><span class="price">₹499</span></div><a class="card-cta" href="#contact">Book Now</a></div></div>
+      <div class="card"><div class="card-img"><img src="https://loremflickr.com/500/350/beard,barber/all"></div><div class="card-body"><h3>Beard Sculpting</h3><div class="card-meta"><span>30 min</span><span class="price">₹349</span></div><a class="card-cta" href="#contact">Book Now</a></div></div>
+      <div class="card"><div class="card-img"><img src="https://loremflickr.com/500/350/hairspa/all"></div><div class="card-body"><h3>Hair Spa</h3><div class="card-meta"><span>50 min</span><span class="price">₹799</span></div><a class="card-cta" href="#contact">Book Now</a></div></div>
+      <div class="card"><div class="card-img"><img src="https://loremflickr.com/500/350/haircolor/all"></div><div class="card-body"><h3>Hair Colouring</h3><div class="card-meta"><span>75 min</span><span class="price">₹1,299</span></div><a class="card-cta" href="#contact">Book Now</a></div></div>
+      <div class="card"><div class="card-img"><img src="https://loremflickr.com/500/350/hairsmoothening/all"></div><div class="card-body"><h3>Smoothening</h3><div class="card-meta"><span>90 min</span><span class="price">₹2,199</span></div><a class="card-cta" href="#contact">Book Now</a></div></div>
+      <div class="card"><div class="card-img"><img src="https://loremflickr.com/500/350/hairwash/all"></div><div class="card-body"><h3>Ritual Hair Wash</h3><div class="card-meta"><span>20 min</span><span class="price">₹199</span></div><a class="card-cta" href="#contact">Book Now</a></div></div>
+    </div>
+
+    <div class="service-panel" id="women">
+      <div class="card"><div class="card-img"><img src="https://loremflickr.com/500/350/womenhaircut/all"></div><div class="card-body"><h3>Precision Haircut</h3><div class="card-meta"><span>50 min</span><span class="price">₹699</span></div><a class="card-cta" href="#contact">Book Now</a></div></div>
+      <div class="card"><div class="card-img"><img src="https://loremflickr.com/500/350/hairstyling/all"></div><div class="card-body"><h3>Styling & Blowout</h3><div class="card-meta"><span>40 min</span><span class="price">₹899</span></div><a class="card-cta" href="#contact">Book Now</a></div></div>
+      <div class="card"><div class="card-img"><img src="https://loremflickr.com/500/350/balayage/all"></div><div class="card-body"><h3>Colour & Balayage</h3><div class="card-meta"><span>2.5 hr</span><span class="price">₹3,499</span></div><a class="card-cta" href="#contact">Book Now</a></div></div>
+      <div class="card"><div class="card-img"><img src="https://loremflickr.com/500/350/keratin/all"></div><div class="card-body"><h3>Keratin Treatment</h3><div class="card-meta"><span>2 hr</span><span class="price">₹4,999</span></div><a class="card-cta" href="#contact">Book Now</a></div></div>
+      <div class="card"><div class="card-img"><img src="https://loremflickr.com/500/350/hairspa,woman/all"></div><div class="card-body"><h3>Botox Treatment</h3><div class="card-meta"><span>90 min</span><span class="price">₹3,999</span></div><a class="card-cta" href="#contact">Book Now</a></div></div>
+      <div class="card"><div class="card-img"><img src="https://loremflickr.com/500/350/bride,hairstyle/all"></div><div class="card-body"><h3>Bridal Styling</h3><div class="card-meta"><span>3 hr</span><span class="price">₹8,999</span></div><a class="card-cta" href="#contact">Book Now</a></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="gallery">
+  <div class="section-inner">
+    <div class="section-head reveal">
+      <span class="eyebrow">Portfolio</span>
+      <h2>Recent transformations.</h2>
+    </div>
+    <div class="masonry">
+      <img src="https://loremflickr.com/400/560/haircut,transformation/all">
+      <img src="https://loremflickr.com/400/300/salon,styling/all">
+      <img src="https://loremflickr.com/400/480/haircolor,hair/all">
+      <img src="https://loremflickr.com/400/340/barber,shop/all">
+      <img src="https://loremflickr.com/400/520/curly,hair/all">
+      <img src="https://loremflickr.com/400/300/blonde,hair/all">
+      <img src="https://loremflickr.com/400/460/bridalhair/all">
+      <img src="https://loremflickr.com/400/360/menhairstyle/all">
+    </div>
+  </div>
+</section>
+
+<section id="reviews">
+  <div class="section-inner">
+    <div class="section-head reveal">
+      <span class="eyebrow">Client Voices</span>
+      <h2>Words, not filters.</h2>
+    </div>
+    <div class="testi-wrap">
+      <div class="testi-slide active">
+        <img src="https://i.pravatar.cc/150?img=32">
+        <div class="testi-stars">★★★★★</div>
+        <p>"The consultation alone was worth the drive. My stylist actually talked me out of a cut I'd have regretted."</p>
+        <h4>Ananya R.</h4>
+      </div>
+      <div class="testi-slide">
+        <img src="https://i.pravatar.cc/150?img=12">
+        <div class="testi-stars">★★★★★</div>
+        <p>"Booked the Gold Ritual for my sister's wedding. Three months later, still getting compliments on the colour."</p>
+        <h4>Rohit K.</h4>
+      </div>
+      <div class="testi-slide">
+        <img src="https://i.pravatar.cc/150?img=45">
+        <div class="testi-stars">★★★★★</div>
+        <p>"First salon where the beard trim actually matched my face shape instead of a template style."</p>
+        <h4>Aditya S.</h4>
+      </div>
+      <div class="testi-dots">
+        <span class="active" data-i="0"></span><span data-i="1"></span><span data-i="2"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="cta-band reveal">
+  <span class="eyebrow">Ready when you are</span>
+  <h2 style="margin-top:16px;">Let's rewrite your style.</h2>
+  <div class="btn-row">
+    <a href="#contact" class="btn-primary">Book an Appointment</a>
+  </div>
+</div>
+
+<footer id="contact">
+  <div class="footer-grid">
+    <div>
+      <div class="logo" style="margin-bottom:18px;">VELOUR<span>.</span></div>
+      <p style="color:rgba(245,240,232,0.6);font-size:0.9rem;line-height:1.7;max-width:280px;">C-42, Vaishali Nagar, Jaipur, Rajasthan 302021 · Open Tue–Sun, 10am–8pm</p>
+    </div>
+    <div>
+      <h4>Studio</h4>
+      <ul>
+        <li><a href="#about">About</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#gallery">Gallery</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Connect</h4>
+      <ul>
+        <li><a href="#">Instagram</a></li>
+        <li><a href="#">WhatsApp</a></li>
+        <li><a href="#">+91 98765 43210</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Newsletter</h4>
+      <p style="color:rgba(245,240,232,0.6);font-size:0.85rem;margin-bottom:14px;">Style notes, once a month.</p>
+      <a href="#" class="btn-ghost" style="display:block;text-align:center;">Subscribe</a>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2026 Velour Studio. Prototype design — not a live business.</div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+/* --- Custom cursor --- */
+const cursor = document.getElementById('cursor');
+window.addEventListener('mousemove', e=>{
+  gsap.to(cursor,{x:e.clientX,y:e.clientY,duration:0.15,ease:'power2.out'});
+});
+document.querySelectorAll('a,button,.card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>cursor.classList.add('hover'));
+  el.addEventListener('mouseleave',()=>cursor.classList.remove('hover'));
+});
+
+/* --- Sticky nav shrink --- */
+const nav = document.getElementById('navbar');
+window.addEventListener('scroll',()=>{
+  nav.classList.toggle('scrolled', window.scrollY > 40);
+});
+
+/* --- Scroll reveals --- */
+document.querySelectorAll('.reveal').forEach(el=>{
+  gsap.to(el,{
+    opacity:1,y:0,duration:1,ease:'power3.out',
+    scrollTrigger:{trigger:el,start:'top 85%'}
+  });
+});
+gsap.utils.toArray('.card').forEach((card,i)=>{
+  gsap.from(card,{
+    opacity:0,y:50,duration:0.8,delay:(i%3)*0.08,ease:'power3.out',
+    scrollTrigger:{trigger:card,start:'top 90%'}
+  });
+});
+
+/* --- Service tabs --- */
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.service-panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+/* --- Testimonial carousel --- */
+let testiIndex = 0;
+const slides = document.querySelectorAll('.testi-slide');
+const dots = document.querySelectorAll('.testi-dots span');
+function showTesti(i){
+  slides.forEach(s=>s.classList.remove('active'));
+  dots.forEach(d=>d.classList.remove('active'));
+  slides[i].classList.add('active');
+  dots[i].classList.add('active');
+  testiIndex = i;
+}
+dots.forEach(d=>d.addEventListener('click',()=>showTesti(+d.dataset.i)));
+setInterval(()=>showTesti((testiIndex+1)%slides.length), 5000);
+
+/* --- Three.js hero particles --- */
+const canvas = document.getElementById('hero-canvas');
+const renderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.1, 100);
+camera.position.z = 8;
+
+const particleCount = 220;
+const geometry = new THREE.BufferGeometry();
+const positions = new Float32Array(particleCount*3);
+const scales = new Float32Array(particleCount);
+for(let i=0;i<particleCount;i++){
+  positions[i*3] = (Math.random()-0.5)*16;
+  positions[i*3+1] = (Math.random()-0.5)*9;
+  positions[i*3+2] = (Math.random()-0.5)*8;
+  scales[i] = Math.random();
+}
+geometry.setAttribute('position', new THREE.BufferAttribute(positions,3));
+
+const material = new THREE.PointsMaterial({
+  size:0.045,
+  color:0xd4af6a,
+  transparent:true,
+  opacity:0.8,
+  blending:THREE.AdditiveBlending,
+  depthWrite:false
+});
+const points = new THREE.Points(geometry, material);
+scene.add(points);
+
+// a few larger glass-like spheres floating
+const spheres = [];
+const sphereGeo = new THREE.SphereGeometry(1,32,32);
+for(let i=0;i<4;i++){
+  const mat = new THREE.MeshBasicMaterial({
+    color: i%2===0 ? 0x6b21a8 : 0xd4af6a,
+    transparent:true,
+    opacity:0.06,
+    wireframe:true
+  });
+  const mesh = new THREE.Mesh(sphereGeo, mat);
+  const scale = 0.8 + Math.random()*1.6;
+  mesh.scale.set(scale,scale,scale);
+  mesh.position.set((Math.random()-0.5)*10,(Math.random()-0.5)*6,(Math.random()-0.5)*4);
+  scene.add(mesh);
+  spheres.push(mesh);
+}
+
+let mouseX=0, mouseY=0;
+window.addEventListener('mousemove', e=>{
+  mouseX = (e.clientX/window.innerWidth - 0.5);
+  mouseY = (e.clientY/window.innerHeight - 0.5);
+});
+
+function animate(){
+  requestAnimationFrame(animate);
+  points.rotation.y += 0.0009;
+  points.rotation.x += 0.0002;
+  spheres.forEach((s,i)=>{
+    s.rotation.y += 0.0015 * (i%2===0?1:-1);
+    s.rotation.x += 0.0008;
+  });
+  camera.position.x += (mouseX*1.2 - camera.position.x)*0.03;
+  camera.position.y += (-mouseY*1.2 - camera.position.y)*0.03;
+  camera.lookAt(scene.position);
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize',()=>{
+  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>
